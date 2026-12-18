@@ -26,6 +26,19 @@ Der Button **Schießen** und `build_shoot_command()` senden zusätzlich:
 
 Bestehende Schalter bleiben: **Armed**, **Schuss: Laser nutzen**, **Schuss: Akustische Signale**, **Schuss: Laser blinkt**, **Laser**, **Monitor**.
 
+### Alle Schalter unter Konfiguration
+
+Sämtliche Geräteschalter liegen in der Entity-Kategorie **Konfiguration** und erscheinen nicht mehr unter Steuerung:
+
+- Monitor
+- Armed
+- Laser (manuell)
+- Schuss: Laser nutzen
+- Schuss: Akustische Signale
+- Schuss: Wasser
+- Schuss: Blitz
+- Schuss: Laser blinkt
+
 ### Metadaten
 
 - **`manifest.json`**: Version **0.0.13**.
@@ -37,7 +50,8 @@ Bestehende Schalter bleiben: **Armed**, **Schuss: Laser nutzen**, **Schuss: Akus
 1. **Integration** auf **0.0.13** aktualisieren (HACS oder `custom_components` kopieren).
 2. **Home Assistant neu starten**.
 3. Pro Gerät erscheinen **Schuss: Wasser** und **Schuss: Blitz**.
-4. Backend sollte `shootUseWater` und `shootUseFlash` am Gerät kennen (aktuelle Cloud).
+4. Alle Schalter stehen unter **Konfiguration**, nicht unter Steuerung.
+5. Backend sollte `shootUseWater` und `shootUseFlash` am Gerät kennen (aktuelle Cloud).
 
 ---
 
@@ -45,7 +59,7 @@ Bestehende Schalter bleiben: **Armed**, **Schuss: Laser nutzen**, **Schuss: Akus
 
 | Thema | Inhalt |
 |--------|--------|
-| HA | Schalter Wasser und Blitz beim Schuss |
+| HA | Schalter Wasser und Blitz beim Schuss; alle Schalter unter Konfiguration |
 | Cloud | `shootUseWater` (Standard an), `shootUseFlash` (Standard aus) |
 | MQTT | `useWaterOnShoot`, `useFlashOnShoot` |
 | Version | **0.0.13** |

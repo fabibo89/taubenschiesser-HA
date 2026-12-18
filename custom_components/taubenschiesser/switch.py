@@ -6,6 +6,7 @@ from typing import Any, Literal
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -108,6 +109,7 @@ class TaubenschiesserSwitch(CoordinatorEntity, SwitchEntity):
             self._attr_unique_id = f"{device_id}_shoot_laser_blink"
             self._attr_name = f"{device_name} Schuss: Laser blinkt"
             self._attr_icon = "mdi:flash-alert"
+        self._attr_entity_category = EntityCategory.CONFIG
 
     def _get_taubenschiesser(self) -> dict[str, Any]:
         device = self.coordinator.data.get("devices", {}).get(self.device_id, {})
