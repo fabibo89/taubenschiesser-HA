@@ -125,12 +125,18 @@ class TaubenschiesserDataUpdateCoordinator(DataUpdateCoordinator):
         if use_laser is None:
             use_laser = True
         use_audio = bool(config.get("shootUseAudio", False))
+        use_flash = bool(config.get("shootUseFlash", False))
+        use_water = config.get("shootUseWater", True)
+        if use_water is None:
+            use_water = True
 
         payload: dict[str, Any] = {
             "type": "shoot",
             "duration": duration_ms,
             "useLaser": bool(use_laser),
             "useAudio": use_audio,
+            "useFlash": use_flash,
+            "useWater": bool(use_water),
         }
 
         if use_laser and config.get("shootLaserBlink"):
@@ -815,7 +821,12 @@ class TaubenschiesserDataUpdateCoordinator(DataUpdateCoordinator):
             self.devices[device_id]["taubenschiesser"] = {**current, **fields}
 
     async def send_esp_device_config(
-        self, device_ip: str, use_laser_on_shoot: bool | None = None, use_audio_on_shoot: bool | None = None
+        self,
+        device_ip: str,
+        use_laser_on_shoot: bool | None = None,
+        use_audio_on_shoot: bool | None = None,
+        use_water_on_shoot: bool | None = None,
+        use_flash_on_shoot: bool | None = None,
     ) -> None:
         """Sync persisted shoot settings to ESP via MQTT config command."""
         command: dict[str, Any] = {"type": "config"}
@@ -823,6 +834,10 @@ class TaubenschiesserDataUpdateCoordinator(DataUpdateCoordinator):
             command["useLaserOnShoot"] = use_laser_on_shoot
         if use_audio_on_shoot is not None:
             command["useAudioOnShoot"] = use_audio_on_shoot
+        if use_water_on_shoot is not None:
+            command["useWaterOnShoot"] = use_water_on_shoot
+        if use_flash_on_shoot is not None:
+            command["useFlashOnShoot"] = use_flash_on_shoot
         if len(command) == 1:
             return
         await self.send_mqtt_command(device_ip, command)

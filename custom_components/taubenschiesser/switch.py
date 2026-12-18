@@ -29,6 +29,8 @@ SwitchKind = Literal[
     "laser",
     "shoot_use_laser",
     "shoot_use_audio",
+    "shoot_use_water",
+    "shoot_use_flash",
     "shoot_laser_blink",
 ]
 
@@ -49,6 +51,8 @@ async def async_setup_entry(
             "laser",
             "shoot_use_laser",
             "shoot_use_audio",
+            "shoot_use_water",
+            "shoot_use_flash",
             "shoot_laser_blink",
         ):
             entities.append(
@@ -92,6 +96,14 @@ class TaubenschiesserSwitch(CoordinatorEntity, SwitchEntity):
             self._attr_unique_id = f"{device_id}_shoot_use_audio"
             self._attr_name = f"{device_name} Schuss: Akustische Signale"
             self._attr_icon = "mdi:volume-high"
+        elif switch_kind == "shoot_use_water":
+            self._attr_unique_id = f"{device_id}_shoot_use_water"
+            self._attr_name = f"{device_name} Schuss: Wasser"
+            self._attr_icon = "mdi:water"
+        elif switch_kind == "shoot_use_flash":
+            self._attr_unique_id = f"{device_id}_shoot_use_flash"
+            self._attr_name = f"{device_name} Schuss: Blitz"
+            self._attr_icon = "mdi:flash"
         else:
             self._attr_unique_id = f"{device_id}_shoot_laser_blink"
             self._attr_name = f"{device_name} Schuss: Laser blinkt"
@@ -116,6 +128,10 @@ class TaubenschiesserSwitch(CoordinatorEntity, SwitchEntity):
             return self._get_taubenschiesser().get("shootUseLaser", True) is not False
         if self.switch_kind == "shoot_use_audio":
             return bool(self._get_taubenschiesser().get("shootUseAudio", False))
+        if self.switch_kind == "shoot_use_water":
+            return self._get_taubenschiesser().get("shootUseWater", True) is not False
+        if self.switch_kind == "shoot_use_flash":
+            return bool(self._get_taubenschiesser().get("shootUseFlash", False))
         if self.switch_kind == "shoot_laser_blink":
             return bool(self._get_taubenschiesser().get("shootLaserBlink", False))
         return bool(device.get(ATTR_LASER, False))
@@ -136,6 +152,8 @@ class TaubenschiesserSwitch(CoordinatorEntity, SwitchEntity):
                     device_ip,
                     use_laser_on_shoot=fields.get("shootUseLaser"),
                     use_audio_on_shoot=fields.get("shootUseAudio"),
+                    use_water_on_shoot=fields.get("shootUseWater"),
+                    use_flash_on_shoot=fields.get("shootUseFlash"),
                 )
 
         await self.coordinator.async_request_refresh()
@@ -178,6 +196,22 @@ class TaubenschiesserSwitch(CoordinatorEntity, SwitchEntity):
                 )
             except Exception as err:
                 _LOGGER.error("Error enabling shoot audio for device %s: %s", self.device_id, err)
+                raise
+        elif self.switch_kind == "shoot_use_water":
+            try:
+                await self._async_update_taubenschiesser_setting(
+                    {"shootUseWater": True}, sync_esp=True
+                )
+            except Exception as err:
+                _LOGGER.error("Error enabling shoot water for device %s: %s", self.device_id, err)
+                raise
+        elif self.switch_kind == "shoot_use_flash":
+            try:
+                await self._async_update_taubenschiesser_setting(
+                    {"shootUseFlash": True}, sync_esp=True
+                )
+            except Exception as err:
+                _LOGGER.error("Error enabling shoot flash for device %s: %s", self.device_id, err)
                 raise
         elif self.switch_kind == "shoot_laser_blink":
             try:
@@ -248,6 +282,22 @@ class TaubenschiesserSwitch(CoordinatorEntity, SwitchEntity):
                 )
             except Exception as err:
                 _LOGGER.error("Error disabling shoot audio for device %s: %s", self.device_id, err)
+                raise
+        elif self.switch_kind == "shoot_use_water":
+            try:
+                await self._async_update_taubenschiesser_setting(
+                    {"shootUseWater": False}, sync_esp=True
+                )
+            except Exception as err:
+                _LOGGER.error("Error disabling shoot water for device %s: %s", self.device_id, err)
+                raise
+        elif self.switch_kind == "shoot_use_flash":
+            try:
+                await self._async_update_taubenschiesser_setting(
+                    {"shootUseFlash": False}, sync_esp=True
+                )
+            except Exception as err:
+                _LOGGER.error("Error disabling shoot flash for device %s: %s", self.device_id, err)
                 raise
         elif self.switch_kind == "shoot_laser_blink":
             try:
